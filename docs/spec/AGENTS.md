@@ -36,7 +36,7 @@
 | SPEC-0106 | `SPEC-0106-private-execution.md` | 私有执行：Float、私有通道（含公共节点开启本地输出）、`SYS_TIME`、`FN_PRIV` / `EXT_PRIV`、值的默认文本形式 |
 | SPEC-0201 | `SPEC-0201-text-syntax.md` | 文本语法：注释、词法、字面量、附参与别名、块与表达式、模式文本、规范反编译、EBNF |
 | SPEC-0202 | `SPEC-0202-test-vectors.md` | 测试向量的 JSON 格式、环境夹具、成本断言 |
-| SPEC-0901 | `SPEC-0901-evidcoin-host.md` | Evidcoin 宿主：预发布、字段与见证、签名消息、地址、`SYS_CHKPASS`、创建时检查 |
+| SPEC-0901 | `SPEC-0901-evidcoin-host.md` | Evidcoin 宿主：预发布（两阶段统计）、字段与见证、签名消息、地址、`SYS_CHKPASS`、输出版本的检查、增量额度 |
 
 
 **维护规则：**
