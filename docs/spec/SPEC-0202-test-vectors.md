@@ -2,7 +2,7 @@
 
 - 状态：Accepted
 - 日期：2026-11-13
-- 修订：2026-11-16（`SHELL` 取消私有专属：夹具改为节点配置 `shell`，期望改为 `expect.shell`；增加公共执行中开启本地输出的夹具 `local`：第 3.2、4、4.3、6.7 条）
+- 修订：2026-11-16（`SHELL` 取消私有专属：夹具改为节点配置 `shell`，期望改为 `expect.shell`；增加公共执行中开启本地输出的夹具 `local`：第 3.2、4、4.3、6.7 条）；2026-12-21（文档终审：第 3.2、4.3 条断言核心返回的输出事件，`shell` 夹具改为 `off` / `on`〔R-61〕；第 7 条 `prerelease` 按两阶段统计给出 S 至 H + 9 的区块，生效高度为 H + 10，新增 `flag`，`create` 不再有成本（F-02、F-04）；`flag` 增加高度与升级是否生效，截止之后置标交易的有效性按判定结果区分）
 
 
 ## 来源追溯
@@ -139,8 +139,8 @@
 | `expect.exit` | 可选，仅用于 `pass`：顶层 `EXIT` 的实参（第 2 条编码），没有实参时为 `null` |
 | `expect.stack` | 可选，仅用于 `pass`：结束时数据栈的内容，自底向上 |
 | `expect.calls` | 可选：按顺序发起的宿主接口调用的种类，`load`、`sig`、`func`（SPEC-0008 第 5.1–5.3 条）。用于断言「预算不足时没有发起调用」 |
-| `expect.private` | 可选，用于 `mode` 为 `private`，或 `mode` 为 `public` 且夹具 `local` 为 true：私有通道与本地输出的输出（第 4.3 条） |
-| `expect.shell` | 可选，仅用于夹具 `shell` 为 `exec`：按顺序交给执行器的内容（第 4.3 条） |
+| `expect.private` | 可选，用于 `mode` 为 `private`，或 `mode` 为 `public` 且夹具 `local` 为 true：执行结果中的输出事件与 OUTPUT 缓存区（第 4.3 条）。任何结果都可以给出 |
+| `expect.shell` | 可选，仅用于夹具 `shell` 为 `on`：执行结果中的命令事件（第 4.3 条）。任何结果都可以给出 |
 
 判定：结果与 `expect.result` 相同，并且给出的其它断言都成立。
 
@@ -174,7 +174,7 @@
   "input": { }, "expect": { } }
 ```
 
-宿主专属的检查，例如 Evidcoin 的预发布统计与创建时检查，不经过脚本执行。`case` 的取值以及 `input`、`expect` 的结构由宿主定义，Evidcoin 的定义见第 7 条。核心测试宿主没有宿主向量。
+宿主专属的检查，例如 Evidcoin 的预发布统计、预发布标记的有效性与创建时的版本检查，不经过脚本执行。`case` 的取值以及 `input`、`expect` 的结构由宿主定义，Evidcoin 的定义见第 7 条。核心测试宿主没有宿主向量。
 
 ### 4. 环境夹具 `env`
 
@@ -242,17 +242,19 @@
 | 字段 | 含义 |
 | --- | --- |
 | `local` | 仅用于 `mode` 为 `public`：为 true 时，节点开启本地输出 `PRINT`、`FN_PRINTF`、`OUTPUT`、`BUFDUMP`（SPEC-0106 第 3 条），其输出按下表写在 `expect.private` 中。默认 false |
-| `shell` | 两种模式都适用。`SHELL` 的节点配置（SPEC-0104 第 3.13 条）：`off` 开关关闭（默认）；`on` 开关开启、没有注册执行器；`exec` 开关开启，并注册一个只做记录的执行器。测试中不启动任何进程 |
+| `shell` | 两种模式都适用。`SHELL` 的节点配置（SPEC-0104 第 3.13 条）：`off` 开关关闭（默认）；`on` 开关开启。执行器是否注册只影响宿主的交付，不影响核心，测试中不启动任何进程 |
 
-`shell` 为 `exec` 时，`expect.shell` 按顺序列出每次交给执行器的内容：`{"cmd": "命令文本", "source": [值…]}`。`cmd` 为 JSON 字符串（命令文本总是合法的 UTF-8），`source` 为来源输出数据，按宿主的字段顺序以第 2 条编码（测试宿主见第 6.7 条）。
+向量断言的是核心返回的输出事件（SPEC-0008 第 6、7 条〔R-61〕），不是宿主的交付。交付条件（只交付通过的输入、交易有效、区块确认）属于宿主，在宿主包中测试。
+
+`shell` 为 `on` 时，`expect.shell` 按顺序列出命令事件：`{"cmd": "命令文本", "info": [值…]}`。`cmd` 为 JSON 字符串（命令文本总是合法的 UTF-8），`info` 为基本信息集，按宿主的字段顺序以第 2 条编码（测试宿主见第 6.7 条）。
 
 期望的输出写在 `expect.private` 中：
 
 | 字段 | 含义 |
 | --- | --- |
-| `dumps` | 按顺序列出每次 `BUFDUMP` 交给处理器的内容：`{"id": n, "items": [值…]}` |
+| `dumps` | 按顺序列出 `BUFDUMP` 的转出事件：`{"id": n, "items": [值…]}` |
 | `buffer` | 结束时 OUTPUT 缓存区中剩余的值 |
-| `console` | `PRINT` 与 `FN_PRINTF` 写到控制台的全部文本，按顺序连接：合法 UTF-8 时写作 JSON 字符串，否则写作 `{"hex": "…"}` |
+| `console` | `PRINT` 与 `FN_PRINTF` 的控制台文本事件，按顺序连接：合法 UTF-8 时写作 JSON 字符串，否则写作 `{"hex": "…"}` |
 
 ### 5. 判定〔R-50〕
 
@@ -281,12 +283,15 @@ SPEC-0008 要求核心提供一个不依赖任何链的测试宿主。本条给�
 | `ENV` | 32 | `Height` | Int | 高度相关 |
 | `ENV` | 33 | `Time` | Int | 高度相关 |
 | `ENV` | 34 | `TxID` | Bytes | |
+| `ENV` | 35 | `TxTime` | Int | |
 | `IN` | 0 | `Amount` | Int | |
 | `IN` | 1 | `Receiver` | Bytes | |
 | `IN` | 2 | `Memo` | String | |
 | `IN` | 3 | `Stamp` | Time | |
 | `IN` | 4 | `Locked` | Bytes | 源码类 |
 | `IN` | 5 | `Unlock` | Bytes | 源码类 |
+| `IN` | 6 | `TxID` | Bytes | |
+| `IN` | 7 | `OutIndex` | Int | |
 | `OUT`、`INOUT` | 0 | `Amount` | Int | |
 | `OUT`、`INOUT` | 1 | `Receiver` | Bytes | |
 | `OUT`、`INOUT` | 2 | `Memo` | String | |
@@ -351,8 +356,8 @@ SPEC-0008 要求核心提供一个不依赖任何链的测试宿主。本条给�
 
 - `MaxInputScriptCost` 取 SPEC-0006 的默认值，向量可以用 `budget` 覆盖。测试宿主不累计交易与区块成本，也不做创建时的检查（这一检查由 `load` 向量覆盖）。
 - 私有注册函数：`FN_PRIV[0]` 有 1 个实参、1 个返回值，原样返回实参；`EXT_PRIV[0, 0]`（目标 0、方法 0）有 2 个实参、1 个返回值，返回由两个实参组成的 `[]any`。其它索引没有注册。
-- `BUFDUMP` 的处理器记录交给它的内容，供 `expect.private.dumps` 判定。
-- `SHELL` 的来源输出数据依次为：`ENV{TxID}`、当前输入的序位（测试宿主只验证一个输入，固定为 Int 0）、`IN{Amount}`、`IN{Receiver}`、`IN{Memo}`。夹具中没有给出的字段为 Nil（第 6.2 条）。
+- `BUFDUMP` 的转出事件供 `expect.private.dumps` 判定。
+- `SHELL` 的基本信息集依次为：年度（`IN{Stamp}` 按 UTC 的公历年；`Stamp` 为 Nil 时为 Nil）、`IN{TxID}`、`IN{OutIndex}`、`ENV{TxID}`、`ENV{TxTime}`、`ENV{Height}`。夹具中没有给出的字段为 Nil（第 6.2 条）。
 
 ### 7. Evidcoin 宿主向量
 
@@ -364,27 +369,38 @@ SPEC-0008 要求核心提供一个不依赖任何链的测试宿主。本条给�
 
 宿主向量的 `case`：
 
-**`prerelease`**（SPEC-0901 第 2 条）
+**`prerelease`**（SPEC-0901 第 2.3、2.4 条）
 
 ```json
-"input": { "version": 2, "H": 1000, "num": 60, "den": 100,
+"input": { "S": 996, "H": 1000, "num": 60, "den": 100,
            "blocks": [ { "coinbase": 32769, "txs": [32769, 1, 32769] }, … ] },
-"expect": { "activated": true, "effective": 1005 }
+"expect": { "activated": true, "effective": 1010 }
 ```
 
-- `blocks` 依次是高度 H 到 H+4 的 5 个区块。每个区块给出 Coinbase 与其余各交易头部的 2 字节版本字（十进制）。
-- `expect.effective` 是生效高度，未生效时为 `null`。
+- `blocks` 依次是高度 S 到 H + 9 的 H − S + 10 个区块：前 H − S 个属于阶段一，后 10 个属于阶段二。每个区块给出 Coinbase 与其余各交易头部的 2 字节版本字（十进制），计数包含 Coinbase。向量可以取很小的 H − S，以免文件过大。
+- `expect.effective` 是生效高度 H + 10，未生效时为 `null`。
 
-**`create`**（SPEC-0901 第 9、10 条）
+**`flag`**（SPEC-0901 第 2.2、2.4 条）
 
 ```json
-"input": { "height": 1005, "active": [1, 2], "coinbase": false, "inputCost": 1200,
-           "outputs": [ { "lock": "…", "versionField": 2 } ] },
-"expect": { "valid": true, "txCost": 1234 }
+"input": { "height": 1010, "H": 1000, "activated": true,
+           "Tc": 1767225600000, "version": 32769, "timestamp": 1767225600000 },
+"expect": { "valid": false }
 ```
 
-- `active` 是在 `height` 已生效的核心版本。`coinbase` 为 true 时，各输出按数组下标作为序位，参与 `SYS_AWARD` 附参的检查。`inputCost` 是各输入验证成本之和。
-- `expect.txCost` 在 `valid` 为 true 时必须给出，是 SPEC-0901 第 10 条的交易脚本成本。
+- `height` 是正在验证的区块高度。`activated` 是该次预发布的判定结果：高度 ≤ H + 9 时为 `null`（尚未判定），高度 ≥ H + 10 时为 `true`（生效）或 `false`（终止）。`Tc` 是高度 H 的区块时间，向量直接给出。`version` 是交易头的版本字，`timestamp` 是交易时间戳（Unix 毫秒）。`expect.valid` 只表示预发布标记这一项检查的结论。
+- 高度 ≤ H + 9，或 `activated` 为 `false`，或 F = 0，或时间戳早于 `Tc`：这一项检查通过。高度 ≥ H + 10 且 `activated` 为 `true` 时，F = 1 且时间戳不早于 `Tc` 则不通过。
+
+**`create`**（SPEC-0901 第 9 条）
+
+```json
+"input": { "height": 1010, "active": [1, 2], "coinbase": false,
+           "outputs": [ { "lock": "…", "versionField": 2 } ] },
+"expect": { "valid": true }
+```
+
+- `active` 是在 `height` 已生效的核心版本。`coinbase` 为 true 时，各输出按数组下标作为序位，其锁定脚本须能加载，并参与 `SYS_AWARD` 附参的检查。普通交易的锁定脚本不加载，含未分配码位也不影响结论。
+- 创建时的检查不计入脚本成本，`expect` 中没有成本（SPEC-0901 第 10 条〔R-42〕）。
 
 
 ## 边界与限制
@@ -397,7 +413,7 @@ SPEC-0008 要求核心提供一个不依赖任何链的测试宿主。本条给�
 ## 待决问题
 
 - 成本断言的数值依赖 P-02（以文件的 `costs` 标识区分）。Evidcoin 的签名向量依赖 P-03，字段名依赖 P-08，版本取值依赖 P-09，`SYS_AWARD` 依赖 P-10。
-- 本篇的细则：R-50、R-51（待确认），见 SPEC-0001 第 6.4 条。
+- 本篇的细则：R-50、R-51（已确认），见 SPEC-0001 第 6.4 条；输出事件的断言见 R-61（已确认，SPEC-0001 第 6.6 条）。
 
 
 ## 对 Plan 的约束
