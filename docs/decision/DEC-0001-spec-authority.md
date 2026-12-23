@@ -2,9 +2,7 @@
 
 - 状态：Accepted
 - 日期：2026-10-28
-- 修订：2026-11-01（`FN_ADDRESS` 改由宿主定义，见 DEC-0002）；2026-11-04（`FN_BASE58` 不含校验和；Evidcoin 地址改为 Bech32v）；2026-11-08（`STRING(Byte)` 为一字节封装〔R-24〕；`MO_TIME` 公共方法补固定偏移换算与时刻运算〔R-33〕）；2026-11-09（`STRING` 取消格式附参）；2026-11-22（`INT(String)` 兼容 `0` 前缀八进制；浮点的文本转换仅私有执行，`RANDOM` 的 Float 分支按 DEC-0005 第 2 条的修订表述）；2026-11-25（第 3 条：`DateString`、`TimeString`、`ISOString`、`DateTime` 为公共的固定版式，不使用 Go 布局语法〔R-33〕）
-- 覆盖评审条目：P0-5（Q10、Q11）
-
+- 修订：2026-12-23
 
 ## 背景
 
@@ -99,10 +97,8 @@
 - `conception/14.工具指令.md`：`RANDOM`、`SLRAND` 的算法；`CALL`
 - `conception/16.函数指令.md`：`FN_HASH*` 算法标识、`FN_BASE32` / `FN_BASE64` 规范
 - `conception/17.模块指令.md`：`MO_FMT`、`MO_TIME`
-- 评审问答：P0-5，Q10、Q11
 
 
 ## 开放问题
 
 1. 正则 Unicode 版本的初值，在参考实现选定 Go 工具链时记录。
-2. `FN_BASE58` 的长度上限与成本，见 DEC-0007（编码限制实参、解码限制结果，均为 256 字节；已确认）。
