@@ -21,7 +21,7 @@
 |    编号    |    文件    |  覆盖主题  |
 |------------|------------|------------|
 | DEC-0001 | [DEC-0001-spec-authority.md](DEC-0001-spec-authority.md) | 规格权威与外部算法：标准引用、Go 行为的固定方式、随机数、测试向量 |
-| DEC-0002 | [DEC-0002-core-vm-and-host.md](DEC-0002-core-vm-and-host.md) | 核心 VM 与宿主接口：职责划分、宿主接口、数据可用性、Evidcoin 宿主 |
+| DEC-0002 | [DEC-0002-core-vm-and-host.md](DEC-0002-core-vm-and-host.md) | 核心 VM 与宿主接口：职责划分、宿主接口、数据可用性、Evidcoin 宿主、本地输出的交付与再提交 |
 | DEC-0003 | [DEC-0003-bytecode-and-load-validation.md](DEC-0003-bytecode-and-load-validation.md) | 字节码解码与加载期校验：规范解码、结构规则、解锁/锁定边界、系统占位符 |
 | DEC-0004 | [DEC-0004-versioning-and-upgrade.md](DEC-0004-versioning-and-upgrade.md) | 脚本版本与升级：版本号、冻结内容、未分配码位与未知版本即失败、通过新版本升级、创建时的检查 |
 | DEC-0005 | [DEC-0005-values-types-errors.md](DEC-0005-values-types-errors.md) | 数值、类型与异常：浮点限制、类型提升、溢出、比较、转换、错误分类 |
