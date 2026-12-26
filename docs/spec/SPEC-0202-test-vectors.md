@@ -2,7 +2,7 @@
 
 - 状态：Accepted
 - 日期：2026-11-13
-- 修订：2026-12-23
+- 修订：2026-12-24
 
 ## 来源追溯
 
@@ -243,7 +243,7 @@
 | `local` | 仅用于 `mode` 为 `public`：为 true 时，节点开启本地输出 `PRINT`、`FN_PRINTF`、`OUTPUT`、`BUFDUMP`（SPEC-0106 第 3 条），其输出按下表写在 `expect.private` 中。默认 false |
 | `shell` | 两种模式都适用。`SHELL` 的节点配置（SPEC-0104 第 3.13 条）：`off` 开关关闭（默认）；`on` 开关开启。执行器是否注册只影响宿主的交付，不影响核心，测试中不启动任何进程 |
 
-向量断言的是核心返回的输出事件（SPEC-0008 第 6、7 条〔R-61〕），不是宿主的交付。交付条件（只交付通过的输入、交易有效、区块确认）属于宿主，在宿主包中测试。
+向量断言的是核心返回的输出事件（SPEC-0008 第 6、7 条〔R-61〕），不是宿主的交付。交付（交易验证合法、区块确认、附加信息）与再提交属于宿主，在宿主包中测试（SPEC-0008 第 7.1、7.2 条）。
 
 `shell` 为 `on` 时，`expect.shell` 按顺序列出命令事件：`{"cmd": "命令文本", "info": [值…]}`。`cmd` 为 JSON 字符串（命令文本总是合法的 UTF-8），`info` 为基本信息集，按宿主的字段顺序以第 2 条编码（测试宿主见第 6.7 条）。
 
@@ -283,6 +283,7 @@ SPEC-0008 要求核心提供一个不依赖任何链的测试宿主。本条给�
 | `ENV` | 33 | `Time` | Int | 高度相关 |
 | `ENV` | 34 | `TxID` | Bytes | |
 | `ENV` | 35 | `TxTime` | Int | |
+| `ENV` | 36 | `TxVersion` | Int | |
 | `IN` | 0 | `Amount` | Int | |
 | `IN` | 1 | `Receiver` | Bytes | |
 | `IN` | 2 | `Memo` | String | |
@@ -356,7 +357,7 @@ SPEC-0008 要求核心提供一个不依赖任何链的测试宿主。本条给�
 - `MaxInputScriptCost` 取 SPEC-0006 的默认值，向量可以用 `budget` 覆盖。测试宿主不累计交易与区块成本，也不做创建时的检查（这一检查由 `load` 向量覆盖）。
 - 私有注册函数：`FN_PRIV[0]` 有 1 个实参、1 个返回值，原样返回实参；`EXT_PRIV[0, 0]`（目标 0、方法 0）有 2 个实参、1 个返回值，返回由两个实参组成的 `[]any`。其它索引没有注册。
 - `BUFDUMP` 的转出事件供 `expect.private.dumps` 判定。
-- `SHELL` 的基本信息集依次为：年度（`IN{Stamp}` 按 UTC 的公历年；`Stamp` 为 Nil 时为 Nil）、`IN{TxID}`、`IN{OutIndex}`、`ENV{TxID}`、`ENV{TxTime}`、`ENV{Height}`。夹具中没有给出的字段为 Nil（第 6.2 条）。
+- `SHELL` 的基本信息集依次为：`IN{Receiver}`、`IN{Unlock}`、`IN{Locked}`、`ENV{TxVersion}`、`ENV{TxTime}`、`ENV{TxID}`。夹具中没有给出的字段为 Nil（第 6.2 条）。
 
 ### 7. Evidcoin 宿主向量
 
@@ -371,8 +372,8 @@ SPEC-0008 要求核心提供一个不依赖任何链的测试宿主。本条给�
 **`prerelease`**（SPEC-0901 第 2.3、2.4 条）
 
 ```json
-"input": { "S": 996, "H": 1000, "num": 60, "den": 100,
-           "blocks": [ { "coinbase": 32769, "txs": [32769, 1, 32769] }, … ] },
+"input": { "S": 996, "H": 1000, "num": 80, "den": 100,
+           "blocks": [ { "coinbase": 32769, "txs": [32769, 32769, 1, 32769, 32769] }, … ] },
 "expect": { "activated": true, "effective": 1010 }
 ```
 
