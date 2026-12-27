@@ -2,7 +2,7 @@
 
 - 状态：Accepted
 - 日期：2026-11-13
-- 修订：2026-12-24
+- 修订：2026-12-27
 
 ## 来源追溯
 
@@ -129,7 +129,7 @@
 | --- | --- |
 | `unlock`、`lock` | 解锁段与锁定段的字节码。`version` 是被花费输出的版本，两段都按它加载（SPEC-0007 第 2 条） |
 | `unlockText`、`lockText` | 可选，对照用的文本，不参与判定 |
-| `mode` | `public`（默认）或 `private` |
+| `mode` | 执行模式：`public`（默认）或 `private`，即顶层为共识场景或自用场景。子脚本的场景由调用点决定，不在向量中给出（SPEC-0005 第 10.1 条） |
 | `budget` | 可选，`MaxInputScriptCost`，默认按宿主 |
 | `env` | 环境夹具（第 4 条） |
 | `expect.result` | `pass`、`fail`、`unavailable` |
